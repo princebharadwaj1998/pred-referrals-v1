@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pred — Referrals</title>
+<style>
+:root {
+  --bg-primary: #0d0e11;
+  --bg-secondary: #14151a;
+  --bg-tertiary: #1a1b21;
+  --bg-elevated: #1e1f26;
+  --bg-hover: #23242c;
+  --border-primary: #2a2b33;
+  --border-subtle: #1f2028;
+  --text-primary: #e8e9ed;
+  --text-secondary: #8b8d97;
+  --text-tertiary: #5c5e66;
+  --text-muted: #44464e;
+  --green-primary: #00c278;
+  --green-hover: #00d684;
+  --green-dim: #0a2e1f;
+  --green-glow: rgba(0, 194, 120, 0.12);
+  --yellow-primary: #e5a93e;
+  --yellow-dim: #2e2410;
+  --red-primary: #e54e4e;
+  --red-dim: #2e1010;
+  --blue-primary: #4ea8e5;
+  --blue-dim: #10202e;
+  --purple-primary: #9b6ee5;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+  --font-mono: 'SF Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.3), 0 0 0 1px var(--border-subtle);
+  --shadow-elevated: 0 4px 16px rgba(0,0,0,0.4), 0 0 0 1px var(--border-primary);
+  --transition-fast: 120ms ease;
+  --transition-normal: 200ms ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 14px; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-primary); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
+/* TOP NAV */
+.top-nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 48px; padding: 0 20px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-primary);
+}
+.nav-left { display: flex; align-items: center; gap: 28px; }
+.nav-logo {
+  font-size: 17px; font-weight: 700; letter-spacing: -0.5px;
+  color: var(--text-primary);
+}
+.nav-logo span { color: var(--green-primary); }
+.nav-items { display: flex; gap: 4px; }
+.nav-item {
+  padding: 6px 12px; font-size: 13px; font-weight: 500;
+  color: var(--text-secondary); cursor: pointer; border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background var(--transition-fast);
+  text-decoration: none;
+}
+.nav-item:hover { color: var(--text-primary); background: var(--bg-hover); }
+.nav-item.active { color: var(--green-primary); }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bg-tertiary); border: 1px solid var(--border-primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--text-secondary);
+  cursor: pointer;
+}
+.nav-deposit-btn {
+  padding: 5px 14px; font-size: 12px; font-weight: 600;
+  background: var(--green-primary); color: #000; border: none;
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.nav-deposit-btn:hover { background: var(--green-hover); }
+
+/* PAGE CONTAINER */
+.page-container {
+  max-width: 1280px; margin: 0 auto; padding: 20px 24px 60px;
+}
+
+/* SECTION LABEL */
+.section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 10px;
+}
+
+/* HERO BANNER */
+.hero-banner {
+  position: relative; overflow: hidden;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  margin-bottom: 20px;
+}
+.hero-banner::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, rgba(0,194,120,0.05) 0%, transparent 50%, rgba(0,194,120,0.02) 100%);
+  pointer-events: none;
+}
+.hero-banner::after {
+  content: ''; position: absolute; top: -60%; right: -10%; width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,194,120,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 1; }
+.hero-content { flex: 1; }
+.hero-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.3px; }
+.hero-title span { color: var(--green-primary); }
+.hero-subtitle { font-size: 13px; color: var(--text-secondary); margin-bottom: 18px; max-width: 520px; line-height: 1.6; }
+.hero-earnings-row { display: flex; gap: 24px; margin-bottom: 20px; }
+.hero-earning {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; background: var(--bg-tertiary); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); font-size: 13px;
+}
+.hero-earning .val { color: var(--green-primary); font-weight: 700; font-family: var(--font-mono); }
+.hero-earning .lbl { color: var(--text-secondary); }
+.hero-cta-row { display: flex; gap: 10px; align-items: center; }
+.btn-primary {
+  padding: 8px 20px; font-size: 13px; font-weight: 600;
+  background: var(--green-primary); color: #000; border: none;
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.btn-primary:hover { background: var(--green-hover); }
+.btn-secondary {
+  padding: 8px 20px; font-size: 13px; font-weight: 500;
+  background: transparent; color: var(--text-secondary);
+  border: 1px solid var(--border-primary); border-radius: var(--radius-sm);
+  cursor: pointer; transition: all var(--transition-fast);
+}
+.btn-secondary:hover { color: var(--text-primary); border-color: var(--text-tertiary); }
+.hero-competitions {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; gap: 8px; min-width: 240px;
+}
+.competition-tag {
+  padding: 10px 14px;
+  background: var(--bg-tertiary); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); font-size: 12px;
+}
+.competition-tag .comp-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.8px;
+  text-transform: uppercase; margin-bottom: 3px;
+}
+.competition-tag .comp-label.live { color: var(--green-primary); }
+.competition-tag .comp-label.upcoming { color: var(--yellow-primary); }
+.competition-tag .comp-name { font-weight: 600; color: var(--text-primary); }
+
+/* FUNNEL */
+.funnel-strip {
+  display: flex; align-items: center; gap: 0;
+  padding: 14px 20px; margin-bottom: 20px;
+  background: var(--bg-secondary); border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+}
+.funnel-step {
+  display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500;
+  color: var(--text-secondary);
+}
+.funnel-step .step-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--bg-tertiary); border: 1px solid var(--border-primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+.funnel-step.completed .step-num {
+  background: var(--green-dim); border-color: var(--green-primary);
+  color: var(--green-primary);
+}
+.funnel-step.completed { color: var(--green-primary); }
+.funnel-arrow {
+  margin: 0 10px; color: var(--text-muted); font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+/* SUMMARY CARDS */
+.summary-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+  margin-bottom: 20px;
+}
+.summary-card {
+  padding: 14px 16px;
+  background: var(--bg-secondary); border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast);
+}
+.summary-card:hover { border-color: var(--text-tertiary); }
+.summary-card .card-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 6px;
+}
+.summary-card .card-value {
+  font-size: 20px; font-weight: 700; font-family: var(--font-mono);
+  letter-spacing: -0.5px;
+}
+.summary-card .card-value.green { color: var(--green-primary); }
+.summary-card .card-value.yellow { color: var(--yellow-primary); }
+.summary-card .card-sub {
+  font-size: 11px; color: var(--text-tertiary); margin-top: 2px;
+}
+
+/* TWO COLUMN LAYOUT */
+.two-col { display: grid; grid-template-columns: 1fr 340px; gap: 16px; margin-bottom: 20px; }
+.two-col-wide { grid-template-columns: 1fr 1fr; }
+
+/* PANEL */
+.panel {
+  background: var(--bg-secondary); border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md); padding: 18px 20px;
+}
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.panel-title {
+  font-size: 13px; font-weight: 700; letter-spacing: -0.2px;
+}
+.panel-badge {
+  font-size: 10px; font-weight: 600; padding: 3px 8px;
+  border-radius: 10px; letter-spacing: 0.3px;
+}
+.badge-green { background: var(--green-dim); color: var(--green-primary); border: 1px solid rgba(0,194,120,0.2); }
+.badge-yellow { background: var(--yellow-dim); color: var(--yellow-primary); border: 1px solid rgba(229,169,62,0.2); }
+.badge-red { background: var(--red-dim); color: var(--red-primary); border: 1px solid rgba(229,78,78,0.2); }
+
+/* REFERRAL CODE PANEL */
+.ref-code-display {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  padding: 10px 14px;
+  background: var(--bg-tertiary); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.ref-code-text {
+  font-family: var(--font-mono); font-size: 15px; font-weight: 700;
+  color: var(--green-primary); letter-spacing: 0.5px; flex: 1;
+}
+.ref-code-btn {
+  padding: 5px 12px; font-size: 11px; font-weight: 600;
+  background: var(--bg-hover); color: var(--text-secondary);
+  border: 1px solid var(--border-primary); border-radius: var(--radius-sm);
+  cursor: pointer; transition: all var(--transition-fast); white-space: nowrap;
+}
+.ref-code-btn:hover { color: var(--text-primary); border-color: var(--text-tertiary); }
+.ref-code-btn.copied { background: var(--green-dim); color: var(--green-primary); border-color: var(--green-primary); }
+.invite-usage {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-top: 1px solid var(--border-subtle);
+}
+.invite-usage-label { font-size: 12px; color: var(--text-secondary); }
+.invite-usage-value {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+}
+.invite-bar {
+  height: 3px; background: var(--bg-tertiary); border-radius: 2px;
+  margin-top: 8px; overflow: hidden;
+}
+.invite-bar-fill {
+  height: 100%; background: var(--green-primary); border-radius: 2px;
+  transition: width var(--transition-normal);
+}
+
+/* TELEGRAM NUDGE */
+.tg-nudge {
+  margin-top: 14px; padding: 12px 14px;
+  background: var(--bg-tertiary); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.tg-nudge-title { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.tg-nudge-text { font-size: 11px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px; }
+.tg-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; font-size: 12px; font-weight: 600;
+  background: #2a9fd6; color: #fff; border: none;
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.tg-btn:hover { background: #3ab0e7; }
+.tg-status {
+  margin-top: 10px; padding: 8px 12px;
+  background: var(--bg-primary); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm); font-size: 11px;
+}
+.tg-status.pending { color: var(--yellow-primary); }
+.tg-status.approved { color: var(--green-primary); }
+
+/* QUALIFICATION PANEL (not eligible) */
+.qual-panel { padding: 24px; text-align: center; }
+.qual-icon {
+  width: 48px; height: 48px; margin: 0 auto 14px;
+  border-radius: 50%; background: var(--bg-tertiary);
+  border: 2px solid var(--border-primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: var(--text-tertiary);
+}
+.qual-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.qual-subtitle { font-size: 12px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.6; max-width: 380px; margin-left: auto; margin-right: auto; }
+.qual-progress-row { display: flex; gap: 16px; justify-content: center; margin-bottom: 8px; }
+.qual-progress-item { flex: 1; max-width: 220px; }
+.qual-progress-label {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--text-secondary); margin-bottom: 5px;
+}
+.qual-progress-bar {
+  height: 6px; background: var(--bg-tertiary); border-radius: 3px; overflow: hidden;
+}
+.qual-progress-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.qual-progress-fill.deposit { background: var(--green-primary); }
+.qual-progress-fill.volume { background: var(--blue-primary); }
+
+/* EARNINGS EXPLAINER */
+.explainer-item {
+  display: flex; gap: 10px; padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.explainer-item:last-child { border-bottom: none; }
+.explainer-dot {
+  width: 6px; height: 6px; border-radius: 50%; margin-top: 6px; flex-shrink: 0;
+}
+.explainer-dot.green { background: var(--green-primary); }
+.explainer-dot.yellow { background: var(--yellow-primary); }
+.explainer-dot.blue { background: var(--blue-primary); }
+.explainer-text { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.explainer-text strong { color: var(--text-primary); font-weight: 600; }
+
+/* TABLE */
+.table-container { margin-bottom: 20px; }
+.table-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.table-title { font-size: 14px; font-weight: 700; }
+.table-count { font-size: 12px; color: var(--text-tertiary); margin-left: 8px; }
+.table-sort-group { display: flex; gap: 4px; }
+.table-sort-btn {
+  padding: 4px 10px; font-size: 11px; font-weight: 500;
+  color: var(--text-tertiary); background: transparent;
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+  cursor: pointer; transition: all var(--transition-fast);
+}
+.table-sort-btn:hover { color: var(--text-secondary); border-color: var(--border-primary); }
+.table-sort-btn.active { color: var(--text-primary); background: var(--bg-hover); border-color: var(--border-primary); }
+
+.ref-table {
+  width: 100%; border-collapse: collapse;
+  background: var(--bg-secondary); border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md); overflow: hidden;
+}
+.ref-table th {
+  padding: 10px 14px; font-size: 10px; font-weight: 600;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  color: var(--text-tertiary); text-align: left;
+  background: var(--bg-tertiary); border-bottom: 1px solid var(--border-primary);
+  white-space: nowrap; cursor: pointer; user-select: none;
+}
+.ref-table th:hover { color: var(--text-secondary); }
+.ref-table td {
+  padding: 10px 14px; font-size: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle; white-space: nowrap;
+}
+.ref-table tr:last-child td { border-bottom: none; }
+.ref-table tr:hover td { background: var(--bg-hover); }
+
+.ref-user {
+  display: flex; align-items: center; gap: 8px;
+}
+.ref-avatar {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: #000; flex-shrink: 0;
+}
+.ref-username { font-weight: 600; font-size: 12px; }
+.ref-username.fallback { color: var(--text-tertiary); font-family: var(--font-mono); font-size: 11px; }
+
+.status-pill {
+  display: inline-block; padding: 2px 8px; font-size: 10px; font-weight: 600;
+  border-radius: 10px; letter-spacing: 0.3px;
+}
+.status-qualified { background: var(--green-dim); color: var(--green-primary); }
+.status-pending { background: var(--yellow-dim); color: var(--yellow-primary); }
+.status-inactive { background: var(--bg-tertiary); color: var(--text-tertiary); }
+
+.mini-progress {
+  width: 60px; height: 4px; background: var(--bg-tertiary);
+  border-radius: 2px; overflow: hidden; display: inline-block; vertical-align: middle;
+  margin-right: 6px;
+}
+.mini-progress-fill {
+  height: 100%; border-radius: 2px;
+  transition: width var(--transition-normal);
+}
+.mini-progress-fill.green { background: var(--green-primary); }
+.mini-progress-fill.yellow { background: var(--yellow-primary); }
+.mini-progress-fill.red { background: var(--red-primary); }
+
+.mono { font-family: var(--font-mono); }
+.text-green { color: var(--green-primary); }
+.text-yellow { color: var(--yellow-primary); }
+.text-red { color: var(--red-primary); }
+.text-muted { color: var(--text-tertiary); }
+.text-secondary { color: var(--text-secondary); }
+.text-cap { font-size: 10px; color: var(--yellow-primary); font-weight: 600; }
+
+/* EMPTY STATE */
+.empty-state {
+  padding: 40px 20px; text-align: center;
+}
+.empty-icon {
+  width: 64px; height: 64px; margin: 0 auto 16px;
+  position: relative;
+}
+.empty-icon-circle {
+  width: 64px; height: 64px; border-radius: 50%;
+  border: 2px dashed var(--border-primary);
+  display: flex; align-items: center; justify-content: center;
+}
+.empty-icon-inner {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--bg-tertiary); border: 1px solid var(--border-primary);
+}
+.empty-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary); }
+.empty-subtitle { font-size: 12px; color: var(--text-tertiary); max-width: 300px; margin: 0 auto 16px; line-height: 1.5; }
+
+/* LEADERBOARD */
+.lb-tabs { display: flex; gap: 4px; margin-bottom: 14px; }
+.lb-tab {
+  padding: 5px 14px; font-size: 12px; font-weight: 500;
+  color: var(--text-tertiary); background: transparent;
+  border: 1px solid transparent; border-radius: var(--radius-sm);
+  cursor: pointer; transition: all var(--transition-fast);
+}
+.lb-tab:hover { color: var(--text-secondary); }
+.lb-tab.active {
+  color: var(--text-primary); background: var(--bg-hover);
+  border-color: var(--border-primary);
+}
+.lb-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 14px; border-bottom: 1px solid var(--border-subtle);
+  transition: background var(--transition-fast);
+}
+.lb-row:hover { background: var(--bg-hover); }
+.lb-row:last-child { border-bottom: none; }
+.lb-rank {
+  width: 28px; font-family: var(--font-mono); font-size: 12px;
+  font-weight: 700; color: var(--text-tertiary); text-align: center;
+}
+.lb-rank.top { color: var(--green-primary); }
+.lb-user { flex: 1; font-size: 12px; font-weight: 600; }
+.lb-stat {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  color: var(--green-primary); min-width: 70px; text-align: right;
+}
+.lb-refs {
+  font-size: 11px; color: var(--text-tertiary); min-width: 50px; text-align: right;
+}
+
+/* SKELETON */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-hover) 50%, var(--bg-tertiary) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton-row { display: flex; gap: 14px; padding: 10px 14px; }
+.skeleton-cell { height: 14px; border-radius: 3px; }
+
+/* TOAST */
+.toast-container {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  padding: 10px 18px; font-size: 12px; font-weight: 600;
+  background: var(--bg-elevated); border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-elevated);
+  color: var(--green-primary);
+  animation: toastIn 0.25s ease, toastOut 0.25s ease 1.8s forwards;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-5px); } }
+
+/* PROTOTYPE CONTROLS */
+.proto-controls {
+  position: fixed; top: 60px; right: 16px; z-index: 200;
+  width: 240px; padding: 14px;
+  background: var(--bg-elevated); border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-elevated);
+}
+.proto-controls-title {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 12px;
+}
+.proto-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0; border-bottom: 1px solid var(--border-subtle);
+}
+.proto-toggle:last-child { border-bottom: none; }
+.proto-toggle-label { font-size: 11px; color: var(--text-secondary); }
+.toggle-switch {
+  position: relative; width: 34px; height: 18px;
+  background: var(--bg-tertiary); border: 1px solid var(--border-primary);
+  border-radius: 9px; cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.toggle-switch.on { background: var(--green-dim); border-color: var(--green-primary); }
+.toggle-switch::after {
+  content: ''; position: absolute;
+  top: 2px; left: 2px; width: 12px; height: 12px;
+  background: var(--text-tertiary); border-radius: 50%;
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+.toggle-switch.on::after { transform: translateX(16px); background: var(--green-primary); }
+.proto-collapse-btn {
+  position: absolute; top: -1px; left: -28px;
+  width: 24px; height: 24px;
+  background: var(--bg-elevated); border: 1px solid var(--border-primary);
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  color: var(--text-tertiary); font-size: 11px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  border-right: none;
+}
+.proto-controls.collapsed { width: auto; padding: 0; background: transparent; border: none; box-shadow: none; }
+.proto-controls.collapsed > *:not(.proto-collapse-btn) { display: none; }
+.proto-controls.collapsed .proto-collapse-btn {
+  position: static; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-primary); background: var(--bg-elevated);
+}
+
+/* HIDDEN */
+.hidden { display: none !important; }
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+  .summary-grid { grid-template-columns: repeat(3, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+  .hero-top { flex-direction: column; gap: 16px; }
+  .hero-competitions { flex-direction: row; min-width: auto; }
+  .proto-controls { display: none; }
+}
+@media (max-width: 768px) {
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-earnings-row { flex-direction: column; gap: 8px; }
+  .funnel-strip { flex-wrap: wrap; gap: 4px; }
+  .nav-items { display: none; }
+  .ref-table { font-size: 11px; }
+  .ref-table th, .ref-table td { padding: 8px 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <div class="nav-left">
+    <div class="nav-logo">pred<span>.</span></div>
+    <div class="nav-items">
+      <a class="nav-item" href="#">Markets</a>
+      <a class="nav-item" href="#">Portfolio</a>
+      <a class="nav-item" href="#">Leaderboard</a>
+      <a class="nav-item active" href="#">Referrals</a>
+      <a class="nav-item" href="#">Cash</a>
+    </div>
+  </div>
+  <div class="nav-right">
+    <button class="nav-deposit-btn">Deposit</button>
+    <div class="nav-avatar">PB</div>
+  </div>
+</nav>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- PROTOTYPE CONTROLS -->
+<div class="proto-controls" id="protoControls">
+  <button class="proto-collapse-btn" onclick="toggleProtoPanel()" id="protoCollapseBtn">&lsaquo;</button>
+  <div class="proto-controls-title">Prototype Controls</div>
+  <div class="proto-toggle">
+    <span class="proto-toggle-label">User eligible</span>
+    <div class="toggle-switch on" id="toggleEligible" onclick="toggleState('eligible')"></div>
+  </div>
+  <div class="proto-toggle">
+    <span class="proto-toggle-label">Has referees</span>
+    <div class="toggle-switch on" id="toggleHasReferees" onclick="toggleState('hasReferees')"></div>
+  </div>
+  <div class="proto-toggle">
+    <span class="proto-toggle-label">Low invites (1 left)</span>
+    <div class="toggle-switch on" id="toggleLowInvites" onclick="toggleState('lowInvites')"></div>
+  </div>
+  <div class="proto-toggle">
+    <span class="proto-toggle-label">TG top-up requested</span>
+    <div class="toggle-switch" id="toggleTgPending" onclick="toggleState('tgPending')"></div>
+  </div>
+  <div class="proto-toggle">
+    <span class="proto-toggle-label">TG top-up approved</span>
+    <div class="toggle-switch" id="toggleTgApproved" onclick="toggleState('tgApproved')"></div>
+  </div>
+  <div class="proto-toggle">
+    <span class="proto-toggle-label">Show skeleton</span>
+    <div class="toggle-switch" id="toggleSkeleton" onclick="toggleState('skeleton')"></div>
+  </div>
+</div>
+
+<!-- PAGE CONTENT -->
+<div class="page-container">
+
+  <!-- HERO BANNER -->
+  <div class="hero-banner" id="heroBanner">
+    <div class="hero-top">
+      <div class="hero-content">
+        <div class="hero-title">Earn from every referee you <span>qualify</span></div>
+        <div class="hero-subtitle">
+          Invite traders to Pred. When they deposit and trade, you earn a share of their competition winnings and a monthly deposit bonus. No caps on competition earnings, no expiry.
+        </div>
+        <div class="hero-earnings-row">
+          <div class="hero-earning">
+            <span class="val" id="heroCompPercent">20%</span>
+            <span class="lbl">of competition winnings</span>
+          </div>
+          <div class="hero-earning">
+            <span class="val" id="heroDepPercent">5%</span>
+            <span class="lbl">monthly deposit bonus (capped at <span id="heroDepCap">$50</span>)</span>
+          </div>
+        </div>
+        <div class="hero-cta-row">
+          <button class="btn-primary" onclick="copyLink()">Copy referral link</button>
+          <button class="btn-secondary" onclick="scrollToReferees()">View referees</button>
+        </div>
+      </div>
+      <div class="hero-competitions">
+        <div class="competition-tag">
+          <div class="comp-label live">&#9679; Live Competition</div>
+          <div class="comp-name" id="currentCompName">April Madness</div>
+        </div>
+        <div class="competition-tag">
+          <div class="comp-label upcoming">Upcoming</div>
+          <div class="comp-name" id="upcomingCompName">Founding 100</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUNNEL STRIP -->
+  <div class="funnel-strip">
+    <div class="funnel-step completed"><div class="step-num">1</div>Invite</div>
+    <div class="funnel-arrow">&#8594;</div>
+    <div class="funnel-step completed"><div class="step-num">2</div>Sign up</div>
+    <div class="funnel-arrow">&#8594;</div>
+    <div class="funnel-step completed"><div class="step-num">3</div>Deposit</div>
+    <div class="funnel-arrow">&#8594;</div>
+    <div class="funnel-step"><div class="step-num">4</div>Trade</div>
+    <div class="funnel-arrow">&#8594;</div>
+    <div class="funnel-step"><div class="step-num">5</div>Qualify</div>
+    <div class="funnel-arrow">&#8594;</div>
+    <div class="funnel-step"><div class="step-num">6</div>You earn</div>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-grid" id="summaryGrid">
+    <div class="summary-card">
+      <div class="card-label">Total Earnings</div>
+      <div class="card-value green mono" id="statTotalEarnings">$74.00</div>
+    </div>
+    <div class="summary-card">
+      <div class="card-label">Pending Earnings</div>
+      <div class="card-value yellow mono" id="statPendingEarnings">$28.50</div>
+      <div class="card-sub">Settles early next month</div>
+    </div>
+    <div class="summary-card">
+      <div class="card-label">Paid Earnings</div>
+      <div class="card-value mono" id="statPaidEarnings">$45.50</div>
+    </div>
+    <div class="summary-card">
+      <div class="card-label">Qualified Referees</div>
+      <div class="card-value mono" id="statQualifiedRefs">3</div>
+    </div>
+    <div class="summary-card">
+      <div class="card-label">Total Referees</div>
+      <div class="card-value mono" id="statTotalRefs">7</div>
+    </div>
+    <div class="summary-card">
+      <div class="card-label">Invites Left</div>
+      <div class="card-value mono" id="statInvitesLeft">2 / 3</div>
+    </div>
+  </div>
+
+  <!-- TWO-COL: Referral Code + Earnings Explainer -->
+  <div class="two-col" id="eligibleSection">
+
+    <!-- REFERRAL CODE PANEL -->
+    <div class="panel" id="refCodePanel">
+      <div class="panel-header">
+        <div class="panel-title">Your Referral Code</div>
+        <div class="panel-badge badge-green" id="refCodeBadge">Active</div>
+      </div>
+      <div class="ref-code-display">
+        <div class="ref-code-text" id="refCodeText">REF6ABDD2D178</div>
+        <button class="ref-code-btn" onclick="copyCode()" id="copyCodeBtn">Copy Code</button>
+        <button class="ref-code-btn" onclick="copyLink()" id="copyLinkBtn">Copy Link</button>
+      </div>
+      <div class="invite-usage">
+        <span class="invite-usage-label">Invites remaining</span>
+        <span class="invite-usage-value" id="inviteUsageValue">2 / 3</span>
+      </div>
+      <div class="invite-bar">
+        <div class="invite-bar-fill" id="inviteBarFill" style="width: 66%"></div>
+      </div>
+
+      <!-- TELEGRAM NUDGE -->
+      <div class="tg-nudge" id="tgNudge">
+        <div class="tg-nudge-title">Running low on invites?</div>
+        <div class="tg-nudge-text">
+          Join our Telegram community and request additional invite codes.
+          Each approved request grants up to 5 more invites. Requests are reviewed manually to maintain referral quality.
+        </div>
+        <a class="tg-btn" id="tgBtn" href="#" target="_blank">Join Telegram</a>
+        <div class="tg-status pending hidden" id="tgStatusPending">&#9679; Top-up requested &mdash; pending review</div>
+        <div class="tg-status approved hidden" id="tgStatusApproved">&#10003; Approved &mdash; +5 invites added</div>
+      </div>
+    </div>
+
+    <!-- EARNINGS EXPLAINER -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">How Earnings Work</div>
+      </div>
+      <div class="explainer-item">
+        <div class="explainer-dot green"></div>
+        <div class="explainer-text">
+          <strong>Competition winnings:</strong> Earn <strong id="explainerCompPercent">20%</strong> of your referees' competition prize money. Settles after each competition ends. No cap.
+        </div>
+      </div>
+      <div class="explainer-item">
+        <div class="explainer-dot yellow"></div>
+        <div class="explainer-text">
+          <strong>Monthly deposit bonus:</strong> Earn <strong id="explainerDepPercent">5%</strong> of each qualified referee's deposits in a month, capped at <strong id="explainerDepCap">$50</strong> per referee. Distributed in the first 5 days of the following month.
+        </div>
+      </div>
+      <div class="explainer-item">
+        <div class="explainer-dot blue"></div>
+        <div class="explainer-text">
+          <strong>No claim needed:</strong> All rewards are automatically credited to your Cash balance. Rewards never expire.
+        </div>
+      </div>
+      <div class="explainer-item" style="border-bottom:none;">
+        <div class="explainer-dot green"></div>
+        <div class="explainer-text">
+          <strong>Qualification:</strong> Referees must deposit at least <strong id="explainerMinDep">$100</strong> and trade at least <strong id="explainerMinVol">$500</strong> in volume to qualify. No time limit.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOT ELIGIBLE STATE -->
+  <div class="panel qual-panel hidden" id="notEligibleSection">
+    <div class="qual-icon">&#9919;</div>
+    <div class="qual-title">Unlock Your Referral Code</div>
+    <div class="qual-subtitle">
+      Reach the minimum deposit and trading volume thresholds to unlock your personal referral code and start earning from your network.
+    </div>
+    <div class="qual-progress-row">
+      <div class="qual-progress-item">
+        <div class="qual-progress-label">
+          <span>Deposit</span>
+          <span class="mono" id="qualDepositLabel">$65 / $100</span>
+        </div>
+        <div class="qual-progress-bar">
+          <div class="qual-progress-fill deposit" id="qualDepositBar" style="width: 65%"></div>
+        </div>
+      </div>
+      <div class="qual-progress-item">
+        <div class="qual-progress-label">
+          <span>Trading Volume</span>
+          <span class="mono" id="qualVolumeLabel">$220 / $500</span>
+        </div>
+        <div class="qual-progress-bar">
+          <div class="qual-progress-fill volume" id="qualVolumeBar" style="width: 44%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- YOUR REFEREES TABLE -->
+  <div class="table-container" id="refereesTableContainer">
+    <div class="table-header">
+      <div style="display:flex;align-items:center;">
+        <span class="table-title" id="refereesAnchor">Your Referees</span>
+        <span class="table-count" id="refereesCount">(7)</span>
+      </div>
+      <div class="table-sort-group">
+        <button class="table-sort-btn active" data-sort="default" onclick="sortReferees('default',this)">Default</button>
+        <button class="table-sort-btn" data-sort="earnings" onclick="sortReferees('earnings',this)">Earnings</button>
+        <button class="table-sort-btn" data-sort="deposits" onclick="sortReferees('deposits',this)">Deposits</button>
+        <button class="table-sort-btn" data-sort="status" onclick="sortReferees('status',this)">Status</button>
+      </div>
+    </div>
+
+    <!-- Skeleton state -->
+    <div id="tableSkeletonState" class="panel hidden">
+      <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:26px;height:26px;border-radius:50%"></div><div class="skeleton skeleton-cell" style="width:100px"></div><div class="skeleton skeleton-cell" style="width:60px"></div><div class="skeleton skeleton-cell" style="width:80px"></div><div class="skeleton skeleton-cell" style="width:60px"></div><div class="skeleton skeleton-cell" style="width:60px"></div></div>
+      <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:26px;height:26px;border-radius:50%"></div><div class="skeleton skeleton-cell" style="width:90px"></div><div class="skeleton skeleton-cell" style="width:70px"></div><div class="skeleton skeleton-cell" style="width:60px"></div><div class="skeleton skeleton-cell" style="width:80px"></div><div class="skeleton skeleton-cell" style="width:50px"></div></div>
+      <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:26px;height:26px;border-radius:50%"></div><div class="skeleton skeleton-cell" style="width:110px"></div><div class="skeleton skeleton-cell" style="width:50px"></div><div class="skeleton skeleton-cell" style="width:70px"></div><div class="skeleton skeleton-cell" style="width:60px"></div><div class="skeleton skeleton-cell" style="width:70px"></div></div>
+      <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:26px;height:26px;border-radius:50%"></div><div class="skeleton skeleton-cell" style="width:80px"></div><div class="skeleton skeleton-cell" style="width:60px"></div><div class="skeleton skeleton-cell" style="width:90px"></div><div class="skeleton skeleton-cell" style="width:50px"></div><div class="skeleton skeleton-cell" style="width:60px"></div></div>
+    </div>
+
+    <!-- Populated table -->
+    <div id="tablePopulatedState">
+      <div style="overflow-x:auto;">
+        <table class="ref-table" id="refTable">
+          <thead><tr id="refTableHead"></tr></thead>
+          <tbody id="refTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="panel hidden" id="tableEmptyState">
+      <div class="empty-state">
+        <div class="empty-icon">
+          <div class="empty-icon-circle">
+            <div class="empty-icon-inner"></div>
+          </div>
+        </div>
+        <div class="empty-title">No referees yet</div>
+        <div class="empty-subtitle">Share your referral code with traders and start earning when they qualify.</div>
+        <button class="btn-primary" onclick="copyLink()">Copy referral link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="panel" id="leaderboardPanel" style="margin-bottom:20px;">
+    <div class="panel-header">
+      <div class="panel-title">Referral Leaderboard</div>
+    </div>
+    <div class="lb-tabs" id="lbTabs">
+      <button class="lb-tab" data-tab="daily" onclick="switchLbTab('daily',this)">Daily</button>
+      <button class="lb-tab" data-tab="weekly" onclick="switchLbTab('weekly',this)">Weekly</button>
+      <button class="lb-tab active" data-tab="monthly" onclick="switchLbTab('monthly',this)">Monthly</button>
+      <button class="lb-tab" data-tab="alltime" onclick="switchLbTab('alltime',this)">All Time</button>
+    </div>
+
+    <!-- Skeleton state -->
+    <div id="lbSkeletonState" class="hidden">
+      <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:28px"></div><div class="skeleton skeleton-cell" style="width:100px"></div><div class="skeleton skeleton-cell" style="width:60px;margin-left:auto"></div></div>
+      <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:28px"></div><div class="skeleton skeleton-cell" style="width:90px"></div><div class="skeleton skeleton-cell" style="width:50px;margin-left:auto"></div></div>
+      <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:28px"></div><div class="skeleton skeleton-cell" style="width:110px"></div><div class="skeleton skeleton-cell" style="width:70px;margin-left:auto"></div></div>
+    </div>
+
+    <div id="lbPopulatedState">
+      <div id="lbBody"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────────────────
+const CONFIG = {
+  referrerCode: 'REF6ABDD2D178',
+  totalInvites: 3,
+  remainingInvites: 2,
+  depositBonusPercent: 5,
+  depositBonusCap: 50,
+  refereeMinDeposit: 100,
+  refereeMinVolume: 500,
+  competitionRewardPercent: 20,
+  telegramUrl: '#',
+  currentCompetitionName: 'April Madness',
+  upcomingCompetitionName: 'Founding 100',
+};
+
+// ─── MOCK REFEREES ─────────────────────────────────────────────────────
+const REFEREES = [
+  {
+    username: 'alpha_raj', avatarColor: '#4ea8e5', initials: 'AR',
+    signedUp: true, totalDeposits: 320, totalVolume: 1400,
+    isQualified: true,
+    pendingDepositEarnings: 12.50, paidDepositEarnings: 20.00,
+    pendingCompetitionEarnings: 0, paidCompetitionEarnings: 18.00,
+    notes: '', statusLabel: 'Qualified', statusOrder: 0,
+  },
+  {
+    username: 'tradeking99', avatarColor: '#9b6ee5', initials: 'TK',
+    signedUp: true, totalDeposits: 200, totalVolume: 800,
+    isQualified: true,
+    pendingDepositEarnings: 8.00, paidDepositEarnings: 0,
+    pendingCompetitionEarnings: 5.50, paidCompetitionEarnings: 0,
+    notes: '', statusLabel: 'Qualified', statusOrder: 0,
+  },
+  {
+    username: 'cryptomaya', avatarColor: '#e5a93e', initials: 'CM',
+    signedUp: true, totalDeposits: 500, totalVolume: 2100,
+    isQualified: true,
+    pendingDepositEarnings: 0, paidDepositEarnings: 50.00,
+    pendingCompetitionEarnings: 8.00, paidCompetitionEarnings: 10.00,
+    notes: 'Deposit bonus capped', statusLabel: 'Qualified', statusOrder: 0,
+  },
+  {
+    username: 'sven_trades', avatarColor: '#4ea8e5', initials: 'ST',
+    signedUp: true, totalDeposits: 150, totalVolume: 320,
+    isQualified: false,
+    pendingDepositEarnings: 0, paidDepositEarnings: 0,
+    pendingCompetitionEarnings: 0, paidCompetitionEarnings: 0,
+    notes: 'Below volume threshold', statusLabel: 'Trading', statusOrder: 1,
+  },
+  {
+    username: 'noor_fx', avatarColor: '#e54e4e', initials: 'NF',
+    signedUp: true, totalDeposits: 80, totalVolume: 0,
+    isQualified: false,
+    pendingDepositEarnings: 0, paidDepositEarnings: 0,
+    pendingCompetitionEarnings: 0, paidCompetitionEarnings: 0,
+    notes: 'Has not traded', statusLabel: 'Deposited', statusOrder: 2,
+  },
+  {
+    username: '0x8a3f...d41c', avatarColor: '#5c5e66', initials: '0x',
+    signedUp: true, totalDeposits: 0, totalVolume: 0,
+    isQualified: false,
+    pendingDepositEarnings: 0, paidDepositEarnings: 0,
+    pendingCompetitionEarnings: 0, paidCompetitionEarnings: 0,
+    notes: 'Zero activity', statusLabel: 'Signed up', statusOrder: 3,
+  },
+  {
+    username: 'deleted_user', avatarColor: '#2a2b33', initials: '--',
+    signedUp: true, totalDeposits: 45, totalVolume: 120,
+    isQualified: false,
+    pendingDepositEarnings: 0, paidDepositEarnings: 0,
+    pendingCompetitionEarnings: 0, paidCompetitionEarnings: 0,
+    notes: 'Username unavailable', statusLabel: 'Deposited', statusOrder: 2,
+  },
+  {
+    username: 'rishi_pred', avatarColor: '#00c278', initials: 'RP',
+    signedUp: true, totalDeposits: 100, totalVolume: 500,
+    isQualified: true,
+    pendingDepositEarnings: 0, paidDepositEarnings: 0,
+    pendingCompetitionEarnings: 0, paidCompetitionEarnings: 0,
+    notes: 'Just qualified, no earnings yet', statusLabel: 'Qualified', statusOrder: 0,
+  },
+];
+
+// ─── LEADERBOARD DATA ──────────────────────────────────────────────────
+const LB_DATA = {
+  daily: [
+    { user: 'alpha_raj', earnings: 18.00, refs: 2 },
+    { user: 'megawhale', earnings: 12.50, refs: 1 },
+    { user: 'you', earnings: 4.20, refs: 1, isYou: true },
+  ],
+  weekly: [
+    { user: 'cryptomaya', earnings: 68.00, refs: 5 },
+    { user: 'megawhale', earnings: 54.30, refs: 3 },
+    { user: 'alpha_raj', earnings: 41.00, refs: 4 },
+    { user: 'you', earnings: 28.50, refs: 3, isYou: true },
+    { user: 'noor_fx', earnings: 15.00, refs: 2 },
+  ],
+  monthly: [
+    { user: 'megawhale', earnings: 312.00, refs: 12 },
+    { user: 'cryptomaya', earnings: 245.50, refs: 8 },
+    { user: 'tradezilla', earnings: 198.00, refs: 7 },
+    { user: 'alpha_raj', earnings: 156.00, refs: 6 },
+    { user: 'you', earnings: 74.00, refs: 3, isYou: true },
+    { user: 'sven_trades', earnings: 42.00, refs: 4 },
+    { user: 'block_betty', earnings: 31.50, refs: 3 },
+    { user: 'noor_fx', earnings: 18.00, refs: 2 },
+  ],
+  alltime: [
+    { user: 'megawhale', earnings: 2840.00, refs: 34 },
+    { user: 'tradezilla', earnings: 1920.00, refs: 28 },
+    { user: 'cryptomaya', earnings: 1560.50, refs: 22 },
+    { user: 'alpha_raj', earnings: 980.00, refs: 15 },
+    { user: 'block_betty', earnings: 640.00, refs: 11 },
+    { user: 'you', earnings: 74.00, refs: 3, isYou: true },
+    { user: 'sven_trades', earnings: 42.00, refs: 5 },
+    { user: 'noor_fx', earnings: 18.00, refs: 2 },
+    { user: 'delta_dawn', earnings: 12.00, refs: 1 },
+    { user: 'rishi_pred', earnings: 8.50, refs: 1 },
+  ],
+};
+
+// ─── STATE ─────────────────────────────────────────────────────────────
+const state = {
+  eligible: true,
+  hasReferees: true,
+  lowInvites: true,
+  tgPending: false,
+  tgApproved: false,
+  skeleton: false,
+  currentLbTab: 'monthly',
+  sortKey: 'default',
+};
+
+// ─── INIT ──────────────────────────────────────────────────────────────
+function init() {
+  applyConfig();
+  render();
+}
+
+function applyConfig() {
+  document.getElementById('refCodeText').textContent = CONFIG.referrerCode;
+  document.getElementById('heroCompPercent').textContent = CONFIG.competitionRewardPercent + '%';
+  document.getElementById('heroDepPercent').textContent = CONFIG.depositBonusPercent + '%';
+  document.getElementById('heroDepCap').textContent = '$' + CONFIG.depositBonusCap;
+  document.getElementById('currentCompName').textContent = CONFIG.currentCompetitionName;
+  document.getElementById('upcomingCompName').textContent = CONFIG.upcomingCompetitionName;
+  document.getElementById('explainerCompPercent').textContent = CONFIG.competitionRewardPercent + '%';
+  document.getElementById('explainerDepPercent').textContent = CONFIG.depositBonusPercent + '%';
+  document.getElementById('explainerDepCap').textContent = '$' + CONFIG.depositBonusCap;
+  document.getElementById('explainerMinDep').textContent = '$' + CONFIG.refereeMinDeposit;
+  document.getElementById('explainerMinVol').textContent = '$' + CONFIG.refereeMinVolume;
+}
+
+// ─── RENDER ────────────────────────────────────────────────────────────
+function render() {
+  renderEligibility();
+  renderInvites();
+  renderTelegram();
+  renderSummary();
+  renderRefereesTable();
+  renderLeaderboard(state.currentLbTab);
+  renderSkeletonState();
+}
+
+function renderEligibility() {
+  const eligible = document.getElementById('eligibleSection');
+  const notEligible = document.getElementById('notEligibleSection');
+  const heroCta = document.querySelector('.hero-cta-row');
+  if (state.eligible) {
+    eligible.classList.remove('hidden');
+    notEligible.classList.add('hidden');
+    heroCta.style.display = 'flex';
+  } else {
+    eligible.classList.add('hidden');
+    notEligible.classList.remove('hidden');
+    heroCta.style.display = 'none';
+  }
+}
+
+function renderInvites() {
+  let total = CONFIG.totalInvites;
+  let remaining = CONFIG.remainingInvites;
+  if (state.tgApproved) { total = 8; remaining = remaining + 5; }
+  if (state.lowInvites && !state.tgApproved) { remaining = 1; }
+  const pct = Math.round((remaining / total) * 100);
+  document.getElementById('inviteUsageValue').textContent = remaining + ' / ' + total;
+  document.getElementById('statInvitesLeft').textContent = remaining + ' / ' + total;
+  document.getElementById('inviteBarFill').style.width = pct + '%';
+  if (remaining <= 1 && !state.tgApproved) {
+    document.getElementById('inviteBarFill').style.background = 'var(--yellow-primary)';
+  } else {
+    document.getElementById('inviteBarFill').style.background = 'var(--green-primary)';
+  }
+}
+
+function renderTelegram() {
+  const nudge = document.getElementById('tgNudge');
+  const pending = document.getElementById('tgStatusPending');
+  const approved = document.getElementById('tgStatusApproved');
+  const btn = document.getElementById('tgBtn');
+  const remaining = state.tgApproved ? CONFIG.remainingInvites + 5 : (state.lowInvites ? 1 : CONFIG.remainingInvites);
+  if (remaining <= 1 || state.tgPending || state.tgApproved) {
+    nudge.classList.remove('hidden');
+  } else {
+    nudge.classList.add('hidden');
+  }
+  pending.classList.toggle('hidden', !state.tgPending || state.tgApproved);
+  approved.classList.toggle('hidden', !state.tgApproved);
+  btn.classList.toggle('hidden', state.tgPending || state.tgApproved);
+}
+
+function renderSummary() {
+  if (!state.hasReferees) {
+    document.getElementById('statTotalEarnings').textContent = '$0.00';
+    document.getElementById('statPendingEarnings').textContent = '$0.00';
+    document.getElementById('statPaidEarnings').textContent = '$0.00';
+    document.getElementById('statQualifiedRefs').textContent = '0';
+    document.getElementById('statTotalRefs').textContent = '0';
+    return;
+  }
+  let totalE = 0, pendingE = 0, paidE = 0, qualCount = 0;
+  REFEREES.forEach(r => {
+    totalE += r.pendingDepositEarnings + r.paidDepositEarnings + r.pendingCompetitionEarnings + r.paidCompetitionEarnings;
+    pendingE += r.pendingDepositEarnings + r.pendingCompetitionEarnings;
+    paidE += r.paidDepositEarnings + r.paidCompetitionEarnings;
+    if (r.isQualified) qualCount++;
+  });
+  document.getElementById('statTotalEarnings').textContent = '$' + totalE.toFixed(2);
+  document.getElementById('statPendingEarnings').textContent = '$' + pendingE.toFixed(2);
+  document.getElementById('statPaidEarnings').textContent = '$' + paidE.toFixed(2);
+  document.getElementById('statQualifiedRefs').textContent = qualCount;
+  document.getElementById('statTotalRefs').textContent = REFEREES.length;
+  document.getElementById('refereesCount').textContent = '(' + REFEREES.length + ')';
+}
+
+function renderRefereesTable() {
+  const populated = document.getElementById('tablePopulatedState');
+  const empty = document.getElementById('tableEmptyState');
+  if (!state.hasReferees) {
+    populated.classList.add('hidden');
+    empty.classList.remove('hidden');
+    return;
+  }
+  populated.classList.remove('hidden');
+  empty.classList.add('hidden');
+
+  const cols = [
+    { key: 'user', label: 'Referee' },
+    { key: 'status', label: 'Status' },
+    { key: 'deposits', label: 'Deposits' },
+    { key: 'volume', label: 'Volume' },
+    { key: 'depProgress', label: 'Deposit Progress' },
+    { key: 'volProgress', label: 'Volume Progress' },
+    { key: 'pendingDep', label: 'Pending (Dep.)' },
+    { key: 'compEarnings', label: 'Competition' },
+    { key: 'totalEarnings', label: 'Total Earnings' },
+    { key: 'notes', label: 'Notes' },
+  ];
+
+  const head = document.getElementById('refTableHead');
+  head.innerHTML = cols.map(c => '<th>' + c.label + '</th>').join('');
+
+  let data = [...REFEREES];
+  if (state.sortKey === 'earnings') data.sort((a, b) => getTotalE(b) - getTotalE(a));
+  else if (state.sortKey === 'deposits') data.sort((a, b) => b.totalDeposits - a.totalDeposits);
+  else if (state.sortKey === 'status') data.sort((a, b) => a.statusOrder - b.statusOrder);
+
+  const body = document.getElementById('refTableBody');
+  body.innerHTML = data.map(r => {
+    const depPct = Math.min(100, Math.round((r.totalDeposits / CONFIG.refereeMinDeposit) * 100));
+    const volPct = Math.min(100, Math.round((r.totalVolume / CONFIG.refereeMinVolume) * 100));
+    const depColor = depPct >= 100 ? 'green' : (depPct >= 50 ? 'yellow' : 'red');
+    const volColor = volPct >= 100 ? 'green' : (volPct >= 50 ? 'yellow' : 'red');
+    const statusClass = r.isQualified ? 'status-qualified' : (r.statusLabel === 'Signed up' ? 'status-inactive' : 'status-pending');
+    const isFallback = r.username.startsWith('0x') || r.username === 'deleted_user';
+    const total = getTotalE(r);
+    const pendingComp = r.pendingCompetitionEarnings;
+    const paidComp = r.paidCompetitionEarnings;
+    const compStr = (pendingComp > 0 || paidComp > 0) ?
+      (paidComp > 0 ? '<span class="text-green">$' + paidComp.toFixed(2) + '</span>' : '') +
+      (pendingComp > 0 ? ' <span class="text-yellow text-secondary" style="font-size:10px">+$' + pendingComp.toFixed(2) + ' pending</span>' : '') :
+      '<span class="text-muted">&mdash;</span>';
+    const pendingDepStr = r.pendingDepositEarnings > 0 ?
+      '<span class="text-yellow">$' + r.pendingDepositEarnings.toFixed(2) + '</span>' +
+      (r.notes === 'Deposit bonus capped' ? ' <span class="text-cap">CAPPED</span>' : '') :
+      (r.paidDepositEarnings > 0 ? '<span class="text-green">$' + r.paidDepositEarnings.toFixed(2) + '</span>' +
+      (r.notes === 'Deposit bonus capped' ? ' <span class="text-cap">CAPPED</span>' : '') :
+      '<span class="text-muted">&mdash;</span>');
+    const notesStr = r.notes ? '<span class="text-secondary" style="font-size:11px">' + r.notes + '</span>' : '<span class="text-muted">&mdash;</span>';
+
+    return '<tr>' +
+      '<td><div class="ref-user"><div class="ref-avatar" style="background:' + r.avatarColor + '">' + r.initials + '</div><span class="ref-username' + (isFallback ? ' fallback' : '') + '">' + r.username + '</span></div></td>' +
+      '<td><span class="status-pill ' + statusClass + '">' + r.statusLabel + '</span></td>' +
+      '<td class="mono">$' + r.totalDeposits.toLocaleString() + '</td>' +
+      '<td class="mono">$' + r.totalVolume.toLocaleString() + '</td>' +
+      '<td><div class="mini-progress"><div class="mini-progress-fill ' + depColor + '" style="width:' + depPct + '%"></div></div><span class="mono text-secondary" style="font-size:11px">' + depPct + '%</span></td>' +
+      '<td><div class="mini-progress"><div class="mini-progress-fill ' + volColor + '" style="width:' + volPct + '%"></div></div><span class="mono text-secondary" style="font-size:11px">' + volPct + '%</span></td>' +
+      '<td>' + pendingDepStr + '</td>' +
+      '<td>' + compStr + '</td>' +
+      '<td class="mono' + (total > 0 ? ' text-green' : '') + '">' + (total > 0 ? '$' + total.toFixed(2) : '<span class="text-muted">&mdash;</span>') + '</td>' +
+      '<td>' + notesStr + '</td>' +
+      '</tr>';
+  }).join('');
+}
+
+function getTotalE(r) {
+  return r.pendingDepositEarnings + r.paidDepositEarnings + r.pendingCompetitionEarnings + r.paidCompetitionEarnings;
+}
+
+function renderLeaderboard(tab) {
+  const data = LB_DATA[tab] || [];
+  const body = document.getElementById('lbBody');
+  if (data.length === 0) {
+    body.innerHTML = '<div class="empty-state" style="padding:30px 20px;">' +
+      '<div class="empty-icon"><div class="empty-icon-circle"><div class="empty-icon-inner"></div></div></div>' +
+      '<div class="empty-title">No leaderboard data</div>' +
+      '<div class="empty-subtitle">Check back when there\'s activity for this period.</div></div>';
+    return;
+  }
+  body.innerHTML = data.map((r, i) => {
+    const rank = i + 1;
+    const isTop = rank <= 3;
+    const youStyle = r.isYou ? ' style="color:var(--green-primary)"' : '';
+    return '<div class="lb-row">' +
+      '<div class="lb-rank' + (isTop ? ' top' : '') + '">' + rank + '</div>' +
+      '<div class="lb-user"' + youStyle + '>' + r.user + (r.isYou ? ' (you)' : '') + '</div>' +
+      '<div class="lb-stat">$' + r.earnings.toFixed(2) + '</div>' +
+      '<div class="lb-refs">' + r.refs + ' refs</div>' +
+      '</div>';
+  }).join('');
+}
+
+function renderSkeletonState() {
+  const tableSkel = document.getElementById('tableSkeletonState');
+  const tablePop = document.getElementById('tablePopulatedState');
+  const tableEmpty = document.getElementById('tableEmptyState');
+  const lbSkel = document.getElementById('lbSkeletonState');
+  const lbPop = document.getElementById('lbPopulatedState');
+  if (state.skeleton) {
+    tableSkel.classList.remove('hidden');
+    tablePop.classList.add('hidden');
+    tableEmpty.classList.add('hidden');
+    lbSkel.classList.remove('hidden');
+    lbPop.classList.add('hidden');
+  } else {
+    tableSkel.classList.add('hidden');
+    lbSkel.classList.add('hidden');
+    lbPop.classList.remove('hidden');
+    if (state.hasReferees) {
+      tablePop.classList.remove('hidden');
+      tableEmpty.classList.add('hidden');
+    } else {
+      tablePop.classList.add('hidden');
+      tableEmpty.classList.remove('hidden');
+    }
+  }
+}
+
+// ─── INTERACTIONS ──────────────────────────────────────────────────────
+function copyCode() {
+  navigator.clipboard.writeText(CONFIG.referrerCode).catch(() => {});
+  const btn = document.getElementById('copyCodeBtn');
+  btn.textContent = 'Copied';
+  btn.classList.add('copied');
+  showToast('Referral code copied');
+  setTimeout(() => { btn.textContent = 'Copy Code'; btn.classList.remove('copied'); }, 2000);
+}
+
+function copyLink() {
+  const link = 'https://pred.app/r/' + CONFIG.referrerCode;
+  navigator.clipboard.writeText(link).catch(() => {});
+  const btn = document.getElementById('copyLinkBtn');
+  btn.textContent = 'Copied';
+  btn.classList.add('copied');
+  showToast('Referral link copied');
+  setTimeout(() => { btn.textContent = 'Copy Link'; btn.classList.remove('copied'); }, 2000);
+}
+
+function scrollToReferees() {
+  document.getElementById('refereesAnchor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function sortReferees(key, el) {
+  state.sortKey = key;
+  document.querySelectorAll('.table-sort-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderRefereesTable();
+}
+
+function switchLbTab(tab, el) {
+  state.currentLbTab = tab;
+  document.querySelectorAll('.lb-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderLeaderboard(tab);
+}
+
+function showToast(msg) {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 2200);
+}
+
+// ─── PROTOTYPE CONTROLS ────────────────────────────────────────────────
+function toggleState(key) {
+  state[key] = !state[key];
+  const toggle = document.getElementById('toggle' + key.charAt(0).toUpperCase() + key.slice(1));
+  if (toggle) toggle.classList.toggle('on', state[key]);
+  if (key === 'tgApproved' && state.tgApproved) {
+    state.tgPending = false;
+    document.getElementById('toggleTgPending').classList.remove('on');
+  }
+  if (key === 'tgPending' && state.tgPending) {
+    state.tgApproved = false;
+    document.getElementById('toggleTgApproved').classList.remove('on');
+  }
+  render();
+}
+
+function toggleProtoPanel() {
+  const panel = document.getElementById('protoControls');
+  const btn = document.getElementById('protoCollapseBtn');
+  panel.classList.toggle('collapsed');
+  btn.textContent = panel.classList.contains('collapsed') ? '\u203A' : '\u2039';
+}
+
+// ─── BOOT ──────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
